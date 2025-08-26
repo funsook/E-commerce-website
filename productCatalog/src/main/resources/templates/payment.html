@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <title>Payment</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+  <style>
+    body {
+        margin: 0;
+        font-family: 'Poppins', sans-serif;
+        background: linear-gradient(to right, #2c5364, #203a43, #0f2027);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        height: 100vh;
+        overflow: hidden;
+        color: #fff;
+    }
+
+    #particles {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        z-index: -1;
+    }
+
+    .payment-container {
+        background: rgba(255, 255, 255, 0.05);
+        backdrop-filter: blur(12px);
+        padding: 30px;
+        border-radius: 15px;
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+        width: 420px;
+        animation: fadeIn 0.8s ease-in-out;
+    }
+
+    h2, h3 {
+        text-align: center;
+        margin-bottom: 15px;
+        color: #fff;
+    }
+
+    .summary {
+        background: rgba(255, 255, 255, 0.08);
+        padding: 15px;
+        border-radius: 8px;
+        margin-bottom: 20px;
+    }
+
+    .summary p {
+        font-size: 15px;
+        margin: 5px 0;
+        color: #ddd;
+    }
+
+    .pay-btn {
+        display: block;
+        width: 100%;
+        padding: 12px;
+        font-size: 1rem;
+        background: linear-gradient(90deg, #00c6ff, #0072ff);
+        color: white;
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+        transition: transform 0.2s, box-shadow 0.3s;
+        font-weight: 600;
+    }
+
+    .pay-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 15px rgba(0, 198, 255, 0.5);
+    }
+
+    @keyframes fadeIn {
+        from { opacity: 0; transform: scale(0.95); }
+        to { opacity: 1; transform: scale(1); }
+    }
+  </style>
+</head>
+<body>
+<canvas id="particles"></canvas>
+
+<div class="payment-container">
+  <h2>Payment Page</h2>
+
+  <!-- Order Summary -->
+  <div class="summary">
+    <h3>Order Details</h3>
+    <p><strong>Order ID:</strong> <span th:text="${order.id}"></span></p>
+    <p><strong>Total Amount:</strong> ₹<span th:text="${order.totalAmount}"></span></p>
+    <p><strong>Status:</strong> <span th:text="${order.status}"></span></p>
+  </div>
+
+  <!-- Delivery Address -->
+  <div class="summary">
+    <h3>Delivery Address</h3>
+    <p><strong>Street:</strong> <span th:text="${address.street}"></span></p>
+    <p><strong>City:</strong> <span th:text="${address.city}"></span></p>
+    <p><strong>State:</strong> <span th:text="${address.state}"></span></p>
+    <p><strong>Postal Code:</strong> <span th:text="${address.postalCode}"></span></p>
+    <p><strong>Phone:</strong> <span th:text="${address.phone}"></span></p>
+  </div>
+
+  <!-- Payment Button -->
+  <form th:action="@{'/payment/confirm/' + ${order.id}}" method="post">
+    <button class="pay-btn" type="submit">Proceed with Payment</button>
+  </form>
+</div>
+
+<script>
+  // Particle Animation
+  const canvas = document.getElementById('particles');
+  const ctx = canvas.getContext('2d');
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+
+  let particlesArray = [];
+  class Particle {
+      constructor() {
+          this.x = Math.random() * canvas.width;
+          this.y = Math.random() * canvas.height;
+          this.size = Math.random() * 3 + 1;
+          this.speedX = Math.random() * 1.5 - 0.75;
+          this.speedY = Math.random() * 1.5 - 0.75;
+      }
+      update() {
+          this.x += this.speedX;
+          this.y += this.speedY;
+          if (this.x < 0 || this.x > canvas.width) this.speedX *= -1;
+          if (this.y < 0 || this.y > canvas.height) this.speedY *= -1;
+      }
+      draw() {
+          ctx.fillStyle = 'rgba(255,255,255,0.7)';
+          ctx.beginPath();
+          ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+          ctx.fill();
+      }
+  }
+
+  function initParticles() {
+      particlesArray = [];
+      for (let i = 0; i < 80; i++) {
+          particlesArray.push(new Particle());
+      }
+  }
+
+  function animateParticles() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      particlesArray.forEach(p => { p.update(); p.draw(); });
+      requestAnimationFrame(animateParticles);
+  }
+
+  window.addEventListener('resize', () => {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      initParticles();
+  });
+
+  initParticles();
+  animateParticles();
+</script>
+</body>
+</html>

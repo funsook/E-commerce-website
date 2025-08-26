@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <title>Add Product - eCommerce</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+  <style>
+    body {
+        margin: 0;
+        font-family: 'Poppins', sans-serif;
+        background: linear-gradient(to right, #2c5364, #203a43, #0f2027);
+        overflow: hidden;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        height: 100vh;
+    }
+
+    #particles {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        z-index: -1;
+    }
+
+    .form-box {
+        background: rgba(255, 255, 255, 0.05);
+        backdrop-filter: blur(12px);
+        padding: 35px 30px;
+        border-radius: 15px;
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+        text-align: center;
+        width: 400px;
+        color: #fff;
+        animation: fadeIn 1s ease-in-out;
+    }
+
+    .form-title {
+        font-size: 1.8rem;
+        margin-bottom: 20px;
+        font-weight: 600;
+    }
+
+    .input-group {
+        margin-bottom: 15px;
+        text-align: left;
+    }
+
+    .input-group label {
+        font-size: 0.9rem;
+        color: #ddd;
+        display: block;
+        margin-bottom: 5px;
+    }
+
+    .input-group input,
+    .input-group textarea,
+    .input-group select {
+        width: 100%;
+        padding: 10px 12px;
+        border: none;
+        outline: none;
+        border-radius: 8px;
+        background: rgba(255, 255, 255, 0.1);
+        color: #fff;
+        font-size: 0.95rem;
+        transition: 0.3s ease;
+    }
+
+    .input-group select option {
+        background: #203a43;
+        color: #fff;
+    }
+
+    .input-group textarea {
+        height: 80px;
+        resize: none;
+    }
+
+    .input-group input:focus,
+    .input-group textarea:focus,
+    .input-group select:focus {
+        background: rgba(255, 255, 255, 0.2);
+        box-shadow: 0 0 8px #00c6ff;
+    }
+
+    .form-btn {
+        width: 100%;
+        padding: 10px;
+        border: none;
+        border-radius: 8px;
+        background: linear-gradient(90deg, #00c6ff, #0072ff);
+        color: white;
+        font-size: 1rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: transform 0.2s, box-shadow 0.3s;
+    }
+
+    .form-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 15px rgba(0, 198, 255, 0.5);
+    }
+
+    /* Toast Notifications */
+    .toast-container {
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        z-index: 1000;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .toast {
+        background: rgba(0, 0, 0, 0.8);
+        color: #fff;
+        padding: 12px 18px;
+        border-radius: 6px;
+        font-size: 0.9rem;
+        animation: slideIn 0.4s ease, fadeOut 0.4s ease 3s forwards;
+    }
+
+    .toast.success {
+        border-left: 5px solid #4eff88;
+    }
+
+    @keyframes slideIn {
+        from { transform: translateX(100%); opacity: 0; }
+        to { transform: translateX(0); opacity: 1; }
+    }
+
+    @keyframes fadeOut {
+        to { opacity: 0; transform: translateX(100%); }
+    }
+
+    @keyframes fadeIn {
+        from { opacity: 0; transform: scale(0.95); }
+        to { opacity: 1; transform: scale(1); }
+    }
+  </style>
+</head>
+<body>
+<canvas id="particles"></canvas>
+
+<!-- Toast Container -->
+<div class="toast-container" id="toastContainer"></div>
+
+<div class="form-box">
+  <h1 class="form-title">Add New Product</h1>
+  <form th:action="@{/products/add}" th:object="${product}" method="post" enctype="multipart/form-data" onsubmit="return handleFormSubmit(event)">
+    <div class="input-group">
+      <label>Name:</label>
+      <input type="text" th:field="*{name}" placeholder="Enter product name" required />
+    </div>
+
+    <div class="input-group">
+      <label>Description:</label>
+      <textarea th:field="*{description}" placeholder="Enter product description" required></textarea>
+    </div>
+
+    <div class="input-group">
+      <label>Price:</label>
+      <input type="number" th:field="*{price}" step="0.01" placeholder="Enter price" required />
+    </div>
+
+    <div class="input-group">
+      <label>Quantity:</label>
+      <input type="number" th:field="*{quantity}" placeholder="Enter quantity" required />
+    </div>
+
+    <div class="input-group">
+      <label>Category:</label>
+      <select th:field="*{category.id}" required>
+        <option value="" disabled selected>Select Category</option>
+        <option th:each="cat : ${categories}"
+                th:value="${cat.id}"
+                th:text="${cat.name}">
+        </option>
+      </select>
+    </div>
+
+    <div class="input-group">
+      <label>Product Image:</label>
+      <input type="file" name="imageFile" accept="image/*" required />
+    </div>
+
+    <button type="submit" class="form-btn">Add Product</button>
+  </form>
+</div>
+
+<script>
+  // Toast Notification Function
+  function showToast(message, type = 'success') {
+      const container = document.getElementById('toastContainer');
+      const toast = document.createElement('div');
+      toast.className = `toast ${type}`;
+      toast.textContent = message;
+      container.appendChild(toast);
+      setTimeout(() => toast.remove(), 3500);
+  }
+
+  function handleFormSubmit(event) {
+      event.preventDefault();
+      showToast("✅ Product added successfully!", "success");
+      setTimeout(() => event.target.submit(), 1000);
+      return false;
+  }
+
+  // Particle Animation
+  const canvas = document.getElementById('particles');
+  const ctx = canvas.getContext('2d');
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+  let particlesArray = [];
+
+  class Particle {
+      constructor() {
+          this.x = Math.random() * canvas.width;
+          this.y = Math.random() * canvas.height;
+          this.size = Math.random() * 3 + 1;
+          this.speedX = Math.random() * 1.5 - 0.75;
+          this.speedY = Math.random() * 1.5 - 0.75;
+      }
+      update() {
+          this.x += this.speedX;
+          this.y += this.speedY;
+          if (this.x < 0 || this.x > canvas.width) this.speedX *= -1;
+          if (this.y < 0 || this.y > canvas.height) this.speedY *= -1;
+      }
+      draw() {
+          ctx.fillStyle = 'rgba(255,255,255,0.7)';
+          ctx.beginPath();
+          ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+          ctx.fill();
+      }
+  }
+
+  function initParticles() {
+      particlesArray = [];
+      for (let i = 0; i < 80; i++) particlesArray.push(new Particle());
+  }
+
+  function animateParticles() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      particlesArray.forEach(p => { p.update(); p.draw(); });
+      requestAnimationFrame(animateParticles);
+  }
+
+  window.addEventListener('resize', () => {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      initParticles();
+  });
+
+  initParticles();
+  animateParticles();
+</script>
+</body>
+</html>

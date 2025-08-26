@@ -1,28 +1,228 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
 <head>
+    <meta charset="UTF-8">
     <title>Login - eCommerce</title>
-    <link rel="stylesheet" th:href="@{/css/auth.css}"/>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        body {
+            margin: 0;
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(to right, #2c5364, #203a43, #0f2027);
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+
+        #particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+        }
+
+        .auth-box {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(12px);
+            padding: 40px 35px;
+            border-radius: 15px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+            text-align: center;
+            width: 350px;
+            color: #fff;
+            animation: fadeIn 1s ease-in-out;
+        }
+
+        .logo {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #fff;
+            margin-bottom: 15px;
+        }
+
+        .auth-title {
+            font-size: 1.5rem;
+            margin-bottom: 5px;
+        }
+
+        .auth-subtitle {
+            font-size: 0.9rem;
+            color: #ddd;
+            margin-bottom: 25px;
+        }
+
+        .input-group {
+            margin-bottom: 15px;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 10px 12px;
+            border: none;
+            outline: none;
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.1);
+            color: #fff;
+            font-size: 0.95rem;
+            transition: 0.3s ease;
+        }
+
+        .input-group input:focus {
+            background: rgba(255, 255, 255, 0.2);
+            box-shadow: 0 0 8px #00c6ff;
+        }
+
+        .auth-btn {
+            width: 100%;
+            padding: 10px;
+            border: none;
+            border-radius: 8px;
+            background: linear-gradient(90deg, #00c6ff, #0072ff);
+            color: white;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.3s;
+        }
+
+        .auth-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(0, 198, 255, 0.5);
+        }
+
+        .divider {
+            margin: 20px 0;
+            color: #ccc;
+            font-size: 0.85rem;
+            position: relative;
+        }
+
+        .divider span {
+            background: rgba(0, 0, 0, 0.4);
+            padding: 0 10px;
+        }
+
+        .register-link {
+            display: inline-block;
+            color: #00c6ff;
+            text-decoration: none;
+            font-weight: 500;
+            transition: 0.3s;
+        }
+
+        .register-link:hover {
+            color: #fff;
+            text-decoration: underline;
+        }
+
+        .message {
+            margin-top: 15px;
+            padding: 10px;
+            border-radius: 6px;
+            font-size: 0.9rem;
+        }
+
+        .success-msg {
+            background-color: rgba(0, 198, 255, 0.2);
+            color: #4eff88;
+            border-left: 4px solid #4eff88;
+        }
+
+        .err-msg {
+            background-color: rgba(255, 0, 0, 0.2);
+            color: #ff4e4e;
+            border-left: 4px solid #ff4e4e;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.95); }
+            to { opacity: 1; transform: scale(1); }
+        }
+    </style>
 </head>
 <body>
-<div class="auth-container">
-    <div class="auth-box">
-        <div class="logo">eCommerce</div>
-        <h2 class="auth-title">Log In to Your Account</h2>
-        <form th:action="@{/login}" method="post">
-            <div class="input-group">
-                <input type="text" name="username" placeholder="Email or Username" required />
-            </div>
-            <div class="input-group">
-                <input type="password" name="password" placeholder="Password" required />
-            </div>
-            <button type="submit" class="auth-btn">Log In</button>
-        </form>
-        <div class="divider"></div>
-        <a class="register-link" th:href="@{/register}">Create New Account</a>
-        <div th:if="${param.error}" class="err-msg">Invalid username or password</div>
-        <div th:if="${param.registered}" class="success-msg">Registration successful. Please log in.</div>
+<canvas id="particles"></canvas>
+
+<div class="auth-box">
+    <div class="logo">eCommerce</div>
+    <h2 class="auth-title">Welcome Back!</h2>
+    <p class="auth-subtitle">Log in to access your account</p>
+    <form th:action="@{/login}" method="post">
+        <div class="input-group">
+            <input type="text" name="username" placeholder="Email or Username" required />
+        </div>
+        <div class="input-group">
+            <input type="password" name="password" placeholder="Password" required />
+        </div>
+        <button type="submit" class="auth-btn">Log In</button>
+    </form>
+
+    <div th:if="${param.error}" class="message err-msg">
+        ❌ Invalid username or password.
     </div>
+    <div th:if="${param.registered}" class="message success-msg">
+        ✅ Registration successful. Please log in.
+    </div>
+
+    <div class="divider"><span>OR</span></div>
+    <a class="register-link" th:href="@{/register}">Create New Account</a>
 </div>
+
+<script>
+    // Particle Animation
+    const canvas = document.getElementById('particles');
+    const ctx = canvas.getContext('2d');
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+
+    let particlesArray = [];
+    class Particle {
+        constructor() {
+            this.x = Math.random() * canvas.width;
+            this.y = Math.random() * canvas.height;
+            this.size = Math.random() * 3 + 1;
+            this.speedX = Math.random() * 1.5 - 0.75;
+            this.speedY = Math.random() * 1.5 - 0.75;
+        }
+        update() {
+            this.x += this.speedX;
+            this.y += this.speedY;
+            if (this.x < 0 || this.x > canvas.width) this.speedX *= -1;
+            if (this.y < 0 || this.y > canvas.height) this.speedY *= -1;
+        }
+        draw() {
+            ctx.fillStyle = 'rgba(255,255,255,0.7)';
+            ctx.beginPath();
+            ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+            ctx.fill();
+        }
+    }
+
+    function initParticles() {
+        particlesArray = [];
+        for (let i = 0; i < 80; i++) {
+            particlesArray.push(new Particle());
+        }
+    }
+
+    function animateParticles() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        particlesArray.forEach(p => { p.update(); p.draw(); });
+        requestAnimationFrame(animateParticles);
+    }
+
+    window.addEventListener('resize', () => {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+        initParticles();
+    });
+
+    initParticles();
+    animateParticles();
+</script>
 </body>
 </html>

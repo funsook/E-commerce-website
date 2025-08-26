@@ -1,63 +1,240 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
 <head>
-    <title>Your Cart - eCommerce</title>
-    <link rel="stylesheet" th:href="@{/css/cart.css}">
+    <meta charset="UTF-8">
+    <title>Your Cart</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        body {
+            margin: 0;
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(to right, #2c5364, #203a43, #0f2027);
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            color: #fff;
+        }
+
+        #particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+        }
+
+        .cart-container {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(12px);
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+            width: 90%;
+            max-width: 1000px;
+            animation: fadeIn 1s ease-in-out;
+        }
+
+        h2 {
+            text-align: center;
+            font-size: 2rem;
+            margin-bottom: 20px;
+        }
+
+        .error-message {
+            color: #ff4e4e;
+            background-color: rgba(255, 0, 0, 0.2);
+            border-left: 4px solid #ff4e4e;
+            padding: 10px;
+            margin-bottom: 20px;
+            border-radius: 5px;
+            text-align: center;
+            font-weight: bold;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 20px;
+        }
+
+        table thead {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        table th, table td {
+            padding: 10px;
+            text-align: center;
+            font-size: 0.95rem;
+            color: #fff;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        table img {
+            border-radius: 8px;
+        }
+
+        .checkout-btn, .continue-shopping, table button {
+            padding: 10px 20px;
+            font-size: 1rem;
+            border: none;
+            border-radius: 8px;
+            background: linear-gradient(90deg, #00c6ff, #0072ff);
+            color: white;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.3s;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .checkout-btn:hover, .continue-shopping:hover, table button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(0, 198, 255, 0.5);
+        }
+
+        .continue-shopping {
+            background: linear-gradient(90deg, #28a745, #218838);
+            margin-top: 10px;
+            display: inline-block;
+        }
+
+        .empty-message {
+            text-align: center;
+            font-size: 1.2rem;
+            color: #ddd;
+            margin: 20px 0;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.95); }
+            to { opacity: 1; transform: scale(1); }
+        }
+    </style>
 </head>
 <body>
-<nav class="nav-bar">
-    <a class="site-title" th:href="@{/buyer/home}">eCommerce</a>
-    <a class="nav-link" th:href="@{/wishlist}">Wishlist</a>
-    <a class="nav-link" th:href="@{/logout}">Logout</a>
-</nav>
-<div class="container">
+<canvas id="particles"></canvas>
+
+<div class="cart-container">
     <h2>Your Shopping Cart</h2>
-    <div th:if="${cartItems == null or #lists.isEmpty(cartItems)}" class="empty-cart">
-        Your cart is empty! <a th:href="@{/buyer/home}">Go shopping</a>
+
+    <!-- Show Error Message -->
+    <div th:if="${errorMessage}" class="error-message">
+        <p th:text="${errorMessage}"></p>
     </div>
-    <form th:if="${cartItems != null and !#lists.isEmpty(cartItems)}" th:action="@{/cart/checkout}" method="post">
-        <table class="cart-table">
+
+    <!-- Empty Cart -->
+    <div th:if="${#lists.isEmpty(items)}" class="empty-message">
+        <p>Your cart is empty.</p>
+    </div>
+
+    <!-- Cart Items -->
+    <div th:if="${!#lists.isEmpty(items)}">
+        <table>
             <thead>
             <tr>
+                <th>Image</th>
                 <th>Product</th>
-                <th>Unit Price</th>
                 <th>Quantity</th>
-                <th>Subtotal</th>
-                <th>Action</th>
+                <th>Price</th>
+                <th>Total</th>
+                <th>Actions</th>
             </tr>
             </thead>
             <tbody>
-            <tr th:each="item : ${cartItems}">
+            <tr th:each="item : ${items}">
+                <td><img th:src="@{'/images/' + ${item.product.imageName}}" width="80"/></td>
                 <td>
-                    <div class="product-info">
-                        <img th:src="${item.product.imageUrl != null} ? ${item.product.imageUrl} : '@{/images/default-product.png}'" alt="Product" />
-                        <span th:text="${item.product.name}"></span>
-                    </div>
+                    <b th:text="${item.product.name}"></b><br>
+                    <p th:text="${item.product.description}"></p>
                 </td>
-                <td th:text="'₹' + ${item.product.price}"></td>
+                <td th:text="${item.quantity}"></td>
+                <td>₹<span th:text="${item.product.price}"></span></td>
+                <td>₹<span th:text="${#numbers.formatDecimal(item.product.price * item.quantity, 0, 'COMMA', 2, 'POINT')}"></span></td>
                 <td>
-                    <form th:action="@{|/cart/update/${item.id}|}" method="post" class="quantity-form">
-                        <input type="number" name="quantity" th:value="${item.quantity}" min="1" required />
-                        <button type="submit" class="update-btn">Update</button>
+                    <form th:action="@{'/cart/increase/' + ${item.product.id}}" method="post" style="display:inline;">
+                        <button type="submit">+</button>
                     </form>
-                </td>
-                <td th:text="'₹' + ${#numbers.formatDecimal(item.product.price * item.quantity, 2, 'POINT', 'COMMA')}"></td>
-                <td>
-                    <form th:action="@{|/cart/remove/${item.id}|}" method="post">
-                        <button type="submit" class="remove-btn">Remove</button>
+                    <form th:action="@{'/cart/decrease/' + ${item.product.id}}" method="post" style="display:inline;">
+                        <button type="submit">-</button>
+                    </form>
+                    <form th:action="@{'/cart/remove/' + ${item.product.id}}" method="post" style="display:inline;">
+                        <button type="submit">Remove</button>
                     </form>
                 </td>
             </tr>
             </tbody>
+            <tfoot>
+            <tr>
+                <td colspan="4" style="text-align: right; font-weight: bold;">Grand Total:</td>
+                <td colspan="2" style="font-weight: bold;">₹<span th:text="${#numbers.formatDecimal(cartTotal, 0, 'COMMA', 2, 'POINT')}"></span></td>
+            </tr>
+            </tfoot>
         </table>
-        <div class="cart-summary">
-            <div>
-                <b>Total:</b>
-                <span th:text="'₹' + ${#numbers.formatDecimal(total, 2, 'POINT', 'COMMA')}"></span>
-            </div>
-            <button type="submit" class="checkout-btn">Proceed to Checkout</button>
+
+        <!-- Proceed to Checkout -->
+        <div style="text-align: right; margin-top: 20px;">
+            <a th:href="@{/checkout/address}" class="checkout-btn">Proceed to Checkout</a>
         </div>
-    </form>
+    </div>
+
+    <div style="text-align: center; margin-top: 15px;">
+        <a href="/home" class="continue-shopping">Continue Shopping</a>
+    </div>
 </div>
+
+<script>
+    // Particle Animation
+    const canvas = document.getElementById('particles');
+    const ctx = canvas.getContext('2d');
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+
+    let particlesArray = [];
+    class Particle {
+        constructor() {
+            this.x = Math.random() * canvas.width;
+            this.y = Math.random() * canvas.height;
+            this.size = Math.random() * 3 + 1;
+            this.speedX = Math.random() * 1.5 - 0.75;
+            this.speedY = Math.random() * 1.5 - 0.75;
+        }
+        update() {
+            this.x += this.speedX;
+            this.y += this.speedY;
+            if (this.x < 0 || this.x > canvas.width) this.speedX *= -1;
+            if (this.y < 0 || this.y > canvas.height) this.speedY *= -1;
+        }
+        draw() {
+            ctx.fillStyle = 'rgba(255,255,255,0.7)';
+            ctx.beginPath();
+            ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+            ctx.fill();
+        }
+    }
+
+    function initParticles() {
+        particlesArray = [];
+        for (let i = 0; i < 80; i++) {
+            particlesArray.push(new Particle());
+        }
+    }
+
+    function animateParticles() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        particlesArray.forEach(p => { p.update(); p.draw(); });
+        requestAnimationFrame(animateParticles);
+    }
+
+    window.addEventListener('resize', () => {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+        initParticles();
+    });
+
+    initParticles();
+    animateParticles();
+</script>
 </body>
 </html>
